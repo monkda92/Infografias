@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
   <title>Involucrados del caso Linda Loaiza</title>
   <style>
+    :root { color-scheme: light; }
     * { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; height: auto; margin: 0; overflow-x: hidden; overflow-y: visible; }
-    body { background: #ececec; color: #242424; font: 14px/1.4 system-ui, sans-serif; }
-    #app { display: block; width: 100%; height: 950px; border: 0; background: #fff; }
+    body { background: #ececec; color: #242424; color-scheme: light; font: 14px/1.4 system-ui, sans-serif; }
+    #app { display: block; width: 100%; height: 950px; border: 0; background: #fff; color-scheme: light; }
     .status { position: fixed; z-index: 5; top: 8px; right: 12px; padding: 5px 9px; border-radius: 999px; background: rgba(36,36,36,.88); color: #fff; font: 12px/1.2 system-ui,sans-serif; }
   </style>
 </head>
@@ -21,8 +23,15 @@
       var frame = document.getElementById('app');
       var status = document.getElementById('status');
       var additions = `
+        <meta name="color-scheme" content="light">
         <style id="responsive-motion-patch">
+          :root { color-scheme: light !important; }
           html, body { width: 100% !important; min-width: 0 !important; min-height: 100% !important; height: auto !important; margin: 0 !important; overflow-x: hidden !important; overflow-y: auto !important; }
+          body { color-scheme: light !important; }
+          :root[data-theme="dark"], :root[data-theme="light"] { color-scheme: light !important; }
+          @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="dark"]), :root:not([data-theme="light"]), :root { --stage: #ececec !important; --bg: #ffffff !important; --fg: #2b2b2b !important; --muted: #5f5f5f !important; --band: #f4f4f4 !important; --band2: #e8e8e8 !important; --line: #dcdcdc !important; --red: #ff4040 !important; --a: #c92a2a !important; --a-tint: #fdeaea !important; --l: #3f3a8c !important; --l-tint: #ebeaf7 !important; --orange: #d4914a !important; --focus: #3f3a8c !important; --logo-filter: none !important; --shadow: 0 0 0 1px rgba(0,0,0,.06), 0 8px 40px rgba(0,0,0,.10) !important; --scrim: rgba(20,20,24,.45) !important; color-scheme: light !important; }
+          }
           .app { width: 100% !important; max-width: none !important; min-height: 100vh !important; margin: 0 !important; box-shadow: none !important; }
           .in { padding-left: max(16px, env(safe-area-inset-left, 0px)) !important; padding-right: max(16px, env(safe-area-inset-right, 0px)) !important; }
           .title b { display: inline !important; }
@@ -54,8 +63,10 @@
         .then(function (response) { if (!response.ok) throw new Error('No se pudo obtener el HTML original'); return response.text(); })
         .then(function (html) {
           var patched = html.replace(/<\/head>/i, additions + '</head>');
+          patched = patched.replace(/<html([^>]*)>/i, '<html$1 data-theme="light">');
+          patched = patched.replace(/<body([^>]*)>/i, '<body$1 style="color-scheme: light !important">');
           frame.srcdoc = patched;
-          status.textContent = 'Diseño adaptable · alto 950 px';
+          status.textContent = 'Diseño adaptable · modo claro';
           setTimeout(function () { status.style.opacity = '0'; status.style.transition = 'opacity .4s ease'; }, 2200);
         })
         .catch(function () {
