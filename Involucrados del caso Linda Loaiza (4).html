@@ -6,9 +6,9 @@
   <title>Involucrados del caso Linda Loaiza</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    html, body { width: 100%; min-height: 100%; height: auto; margin: 0; overflow-x: hidden; overflow-y: visible; }
     body { background: #ececec; color: #242424; font: 14px/1.4 system-ui, sans-serif; }
-    #app { display: block; width: 100%; height: 100%; height: 100dvh; border: 0; background: #fff; }
+    #app { display: block; width: 100%; height: 950px; border: 0; background: #fff; }
     .status { position: fixed; z-index: 5; top: 8px; right: 12px; padding: 5px 9px; border-radius: 999px; background: rgba(36,36,36,.88); color: #fff; font: 12px/1.2 system-ui,sans-serif; }
   </style>
 </head>
@@ -22,8 +22,7 @@
       var status = document.getElementById('status');
       var additions = `
         <style id="responsive-motion-patch">
-          html, body { width: 100% !important; min-width: 0 !important; height: 100% !important; margin: 0 !important; }
-          body { overflow-y: auto !important; }
+          html, body { width: 100% !important; min-width: 0 !important; min-height: 100% !important; height: auto !important; margin: 0 !important; overflow-x: hidden !important; overflow-y: auto !important; }
           .app { width: 100% !important; max-width: none !important; min-height: 100vh !important; margin: 0 !important; box-shadow: none !important; }
           .in { padding-left: max(16px, env(safe-area-inset-left, 0px)) !important; padding-right: max(16px, env(safe-area-inset-right, 0px)) !important; }
           .title b { display: inline !important; }
@@ -56,7 +55,7 @@
         .then(function (html) {
           var patched = html.replace(/<\/head>/i, additions + '</head>');
           frame.srcdoc = patched;
-          status.textContent = 'Diseño adaptable · altura completa';
+          status.textContent = 'Diseño adaptable · alto 950 px';
           setTimeout(function () { status.style.opacity = '0'; status.style.transition = 'opacity .4s ease'; }, 2200);
         })
         .catch(function () {
