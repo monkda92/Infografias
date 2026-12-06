@@ -8,9 +8,8 @@
     * { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; margin: 0; }
     body { background: #ececec; color: #242424; font: 14px/1.4 system-ui, sans-serif; }
-    #app { width: 100%; height: 900px; border: 0; display: block; background: #fff; }
+    #app { display: block; width: 100%; height: 950px; border: 0; background: #fff; }
     .status { position: fixed; z-index: 5; top: 8px; right: 12px; padding: 5px 9px; border-radius: 999px; background: rgba(36,36,36,.88); color: #fff; font: 12px/1.2 system-ui,sans-serif; }
-    @media (max-width: 520px) { #app { width: 100%; height: 900px; } }
   </style>
 </head>
 <body>
@@ -23,85 +22,40 @@
       var status = document.getElementById('status');
       var additions = `
         <style id="responsive-motion-patch">
-          .app { width: 100% !important; max-width: none !important; margin-inline: 0 !important; }
-          .panel { max-width: min(900px, 100%) !important; }
+          html, body { width: 100% !important; min-width: 0 !important; margin: 0 !important; }
+          .app { width: 100% !important; max-width: none !important; min-height: 100vh !important; margin: 0 !important; box-shadow: none !important; }
+          .in { padding-left: max(16px, env(safe-area-inset-left, 0px)) !important; padding-right: max(16px, env(safe-area-inset-right, 0px)) !important; }
           .title b { display: inline !important; }
-          .sumario p { display: block !important; }
+          .sumario p { display: block !important; width: 100%; max-width: 52em !important; margin-inline: auto !important; }
           .sumario b { display: inline !important; }
-          .hint { display: none !important; }
+          .panel { width: 100vw !important; max-width: none !important; }
           button { transition: transform .18s ease, background-color .22s ease, color .22s ease, border-color .22s ease, opacity .22s ease, box-shadow .22s ease !important; }
           button:active:not(:disabled) { transform: scale(.975); }
           .tile, .row, .st, .lg, .btn, .more, .seg button, .vt button, .pbar .nv, .pbar .back { transition: transform .2s ease, background-color .22s ease, color .22s ease, border-color .22s ease, opacity .22s ease, box-shadow .22s ease !important; }
           .tile:hover, .row:hover, .st:hover, .lg:hover, .btn:hover, .more:hover, .pbar .nv:hover:not(:disabled) { transform: translateY(-2px); }
           @keyframes soft-enter { from { opacity: 0; transform: translateY(9px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
-          @keyframes sheet-enter { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-          @keyframes sheet-exit { to { opacity: 0; transform: translateY(14px); } }
-          @keyframes scrim-enter { from { opacity: 0; } to { opacity: 1; } }
-          .bento .tile, #list .row, #list .yr, .gl2 .row { animation: soft-enter .36s cubic-bezier(.2,.7,.25,1) both; animation-delay: calc(min(var(--stagger, 0), 12) * 28ms); }
-          .sheet:not([hidden]) { animation: scrim-enter .2s ease both; }
-          .sheet:not([hidden]) .panel { animation: sheet-enter .3s cubic-bezier(.2,.75,.25,1) both !important; }
-          .sheet.motion-closing .panel { animation: sheet-exit .22s ease-in both !important; }
-          .pbody > * { animation: soft-enter .28s ease both; }
-          .clamp { max-height: 11.5em; transition: max-height .45s cubic-bezier(.2,.75,.25,1) !important; }
-          .clamp.open { max-height: 2000px !important; }
+          .bento .tile, #list .row, #list .yr, .gl2 .row { animation: soft-enter .36s cubic-bezier(.2,.7,.25,1) both; }
           @media (min-width: 760px) {
             .in { padding-left: clamp(24px, 4vw, 72px) !important; padding-right: clamp(24px, 4vw, 72px) !important; }
             .bento { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; gap: 12px !important; }
             .tile { grid-column: span 3 !important; }
             .tile.w { grid-column: span 4 !important; }
             .tile.open { grid-column: 1 / -1 !important; }
-            .sumario p { max-width: 52em !important; }
+          }
+          @media (max-width: 520px) {
+            .panel { width: 100vw !important; }
+            .seg button { font-size: 11px !important; }
           }
           @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
           }
-        </style>
-        <script>
-          (function () {
-            function stagger(root) {
-              if (!root) return;
-              Array.prototype.forEach.call(root.querySelectorAll('.tile, .row, .yr'), function (node, i) { node.style.setProperty('--stagger', i); });
-            }
-            function install() {
-              stagger(document.getElementById('bento'));
-              stagger(document.getElementById('list'));
-              ['bento', 'list'].forEach(function (id) {
-                var root = document.getElementById(id);
-                if (root) new MutationObserver(function () { stagger(root); }).observe(root, { childList: true, subtree: true });
-              });
-              var sheet = document.getElementById('sheet'), closing = false;
-              if (sheet) new MutationObserver(function (records) {
-                records.forEach(function (record) {
-                  if (record.attributeName !== 'hidden') return;
-                  if (sheet.hidden && !closing) {
-                    closing = true;
-                    sheet.hidden = false;
-                    sheet.classList.add('motion-closing');
-                    var panel = sheet.querySelector('.panel');
-                    var finish = function () {
-                      if (!closing) return;
-                      closing = false;
-                      sheet.classList.remove('motion-closing');
-                      sheet.hidden = true;
-                    };
-                    panel.addEventListener('animationend', finish, { once: true });
-                    setTimeout(finish, 350);
-                  } else if (!sheet.hidden) {
-                    closing = false;
-                    sheet.classList.remove('motion-closing');
-                  }
-                });
-              }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
-            }
-            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
-          })();
-        <\/script>`;
+        </style>`;
       fetch(source)
         .then(function (response) { if (!response.ok) throw new Error('No se pudo obtener el HTML original'); return response.text(); })
         .then(function (html) {
           var patched = html.replace(/<\/head>/i, additions + '</head>');
           frame.srcdoc = patched;
-          status.textContent = 'Diseño adaptable · alto 900 px';
+          status.textContent = 'Diseño adaptable · alto 950 px';
           setTimeout(function () { status.style.opacity = '0'; status.style.transition = 'opacity .4s ease'; }, 2200);
         })
         .catch(function () {
