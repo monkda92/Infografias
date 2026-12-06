@@ -46,6 +46,19 @@
           .pbody > * { animation: preview-in .28s ease both; }
           .clamp { max-height: 11.5em; transition: max-height .45s cubic-bezier(.2,.75,.25,1) !important; }
           .clamp.open { max-height: 2000px !important; }
+
+          /* La página fuente tenía un contenedor móvil limitado a 520 px. En esta vista previa
+             se libera ese ancho y se reorganiza el Bento en pantallas grandes. */
+          .app { width: 100%; max-width: none; margin-inline: 0; }
+          @media (min-width: 760px) {
+            .in { padding-left: clamp(24px, 4vw, 72px); padding-right: clamp(24px, 4vw, 72px); }
+            .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+            .tile { grid-column: span 3; }
+            .tile.w { grid-column: span 4; }
+            .tile.open { grid-column: 1 / -1; }
+            .sumario p { max-width: 52em; }
+            .panel { max-width: min(900px, 100%); }
+          }
           @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
           }
