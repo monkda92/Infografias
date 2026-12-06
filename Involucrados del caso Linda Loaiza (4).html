@@ -8,9 +8,9 @@
     * { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; margin: 0; }
     body { background: #ececec; color: #242424; font: 14px/1.4 system-ui, sans-serif; }
-    #app { width: 100%; height: 1000px; border: 0; display: block; background: #fff; }
+    #app { width: 100%; height: 900px; border: 0; display: block; background: #fff; }
     .status { position: fixed; z-index: 5; top: 8px; right: 12px; padding: 5px 9px; border-radius: 999px; background: rgba(36,36,36,.88); color: #fff; font: 12px/1.2 system-ui,sans-serif; }
-    @media (max-width: 520px) { #app { width: 100%; height: 1000px; } }
+    @media (max-width: 520px) { #app { width: 100%; height: 900px; } }
   </style>
 </head>
 <body>
@@ -25,6 +25,10 @@
         <style id="responsive-motion-patch">
           .app { width: 100% !important; max-width: none !important; margin-inline: 0 !important; }
           .panel { max-width: min(900px, 100%) !important; }
+          .title b { display: inline !important; }
+          .sumario p { display: block !important; }
+          .sumario b { display: inline !important; }
+          .hint { display: none !important; }
           button { transition: transform .18s ease, background-color .22s ease, color .22s ease, border-color .22s ease, opacity .22s ease, box-shadow .22s ease !important; }
           button:active:not(:disabled) { transform: scale(.975); }
           .tile, .row, .st, .lg, .btn, .more, .seg button, .vt button, .pbar .nv, .pbar .back { transition: transform .2s ease, background-color .22s ease, color .22s ease, border-color .22s ease, opacity .22s ease, box-shadow .22s ease !important; }
@@ -97,7 +101,7 @@
         .then(function (html) {
           var patched = html.replace(/<\/head>/i, additions + '</head>');
           frame.srcdoc = patched;
-          status.textContent = 'Diseño adaptable · alto 1000 px';
+          status.textContent = 'Diseño adaptable · alto 900 px';
           setTimeout(function () { status.style.opacity = '0'; status.style.transition = 'opacity .4s ease'; }, 2200);
         })
         .catch(function () {
