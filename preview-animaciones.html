@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vista previa de animaciones · Caso Linda Loaiza</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body { font: 14px/1.4 system-ui, sans-serif; color: #242424; background: #ececec; }
+    .notice { position: fixed; z-index: 9999; inset: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; background: #242424; color: #fff; text-align: center; }
+    .notice strong { color: #d7d2ff; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; padding-top: 40px; }
+    @media (max-width: 520px) { .notice { font-size: 12px; } }
+  </style>
+</head>
+<body>
+  <div class="notice"><strong>Vista previa</strong><span>Animaciones temporales; el archivo original aún no se ha modificado.</span></div>
+  <iframe id="demo" title="Vista previa animada del caso Linda Loaiza" src="https://monkda92.github.io/Infografias/Involucrados%20del%20caso%20Linda%20Loaiza%20(4).html"></iframe>
+  <script>
+    (function () {
+      var frame = document.getElementById('demo');
+      frame.addEventListener('load', function () {
+        var doc;
+        try { doc = frame.contentDocument; if (!doc || !doc.body) throw new Error('No se pudo acceder a la página'); }
+        catch (e) { document.querySelector('.notice span').textContent = 'No se pudo cargar la página publicada. Comprueba que GitHub Pages esté activo.'; return; }
+
+        var style = doc.createElement('style');
+        style.textContent = `
+          @keyframes preview-in { from { opacity: 0; transform: translateY(9px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+          @keyframes preview-sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+          @keyframes preview-sheet-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(18px); } }
+          @keyframes preview-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+          button { transition: transform .18s ease, background-color .22s ease, color .22s ease, border-color .22s ease, opacity .22s ease, box-shadow .22s ease !important; }
+          button:active:not(:disabled) { transform: scale(.975); }
+          .tile, .row, .st, .lg, .seg button, .vt button, .btn, .more, .pbar .nv, .pbar .back { transition: transform .2s ease, background-color .22s ease, color .22s ease, border-color .22s ease, opacity .22s ease, box-shadow .22s ease !important; }
+          .tile:hover, .row:hover, .st:hover, .lg:hover, .btn:hover, .more:hover, .pbar .nv:hover:not(:disabled) { transform: translateY(-2px); }
+          .bento .tile, #list .row, #list .yr, .gl2 .row { animation: preview-in .38s cubic-bezier(.2,.7,.25,1) both; animation-delay: calc(min(var(--preview-step, 0), 12) * 32ms); }
+          .tile.open { animation-duration: .34s; }
+          .sheet:not([hidden]) { animation: preview-scrim-in .2s ease both; }
+          .sheet:not([hidden]) .panel { animation: preview-sheet-in .3s cubic-bezier(.2,.75,.25,1) both !important; }
+          .sheet.preview-closing .panel { animation: preview-sheet-out .22s ease-in both !important; }
+          .pbody > * { animation: preview-in .28s ease both; }
+          .clamp { max-height: 11.5em; transition: max-height .45s cubic-bezier(.2,.75,.25,1) !important; }
+          .clamp.open { max-height: 2000px !important; }
+          @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+          }
+        `;
+        doc.head.appendChild(style);
+
+        function stagger(root) {
+          if (!root) return;
+          var items = root.querySelectorAll('.tile, .row, .yr');
+          Array.prototype.forEach.call(items, function (item, index) { item.style.setProperty('--preview-step', index); });
+        }
+        stagger(doc.getElementById('bento'));
+        stagger(doc.getElementById('list'));
+        var targets = [doc.getElementById('bento'), doc.getElementById('list')].filter(Boolean);
+        targets.forEach(function (target) {
+          new MutationObserver(function () { stagger(target); }).observe(target, { childList: true, subtree: true });
+        });
+
+        var sheet = doc.getElementById('sheet');
+        if (sheet) new MutationObserver(function (records) {
+          records.forEach(function (record) {
+            if (record.attributeName !== 'hidden') return;
+            if (sheet.hidden) {
+              sheet.hidden = false;
+              sheet.classList.add('preview-closing');
+              var panel = sheet.querySelector('.panel');
+              var finish = function (event) {
+                if (event && event.target !== panel) return;
+                panel.removeEventListener('animationend', finish);
+                sheet.classList.remove('preview-closing');
+                sheet.hidden = true;
+              };
+              panel.addEventListener('animationend', finish);
+              setTimeout(finish, 350);
+            } else {
+              sheet.classList.remove('preview-closing');
+            }
+          });
+        }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+      });
+    })();
+  </script>
+</body>
+</html>
